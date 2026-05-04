@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<!--
+  radocs starter host page. Copy this to your project's docs/index.html
+  and adjust the <title>, the rad path, and (optionally) the lens default
+  behavior. Page fragments live in ./pages/, the tree spec in ./tree.json.
+-->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Project Manual</title>
+<link rel="stylesheet" href="radocs/css/theme.css">
+<link rel="stylesheet" href="radocs/css/tree.css">
+<link rel="stylesheet" href="radocs/css/primitives.css">
+<!-- TODO: adjust this to point at your project's rad.js -->
+<script src="../src/rad/rad.js"></script>
+<script>
+  rad.includes.modules(["dom", "element", "vector"]);
+  rad.includes.source([]);
+</script>
+<script src="radocs/js/tree.js"></script>
+<script src="radocs/js/connectors.js"></script>
+<script src="radocs/js/lens.js"></script>
+<script src="radocs/js/docpage.js"></script>
+</head>
+<body>
+<div class="radocs-shell">
+  <header class="radocs-shell__header">
+    <h1 id="radocs-title">Project Manual</h1>
+  </header>
+  <div id="radocs-lens"></div>
+  <div class="radocs-tree-wrap">
+    <div id="radocs-tree"></div>
+  </div>
+  <div id="radocs-content" class="radocs-content"></div>
+</div>
+<script>
+fetch("tree.json", { cache: "no-cache" })
+  .then(function (r) { return r.json(); })
+  .then(function (data) {
+    if (data.title) document.getElementById("radocs-title").textContent = data.title;
+    var tree_el    = document.getElementById("radocs-tree");
+    var lens_el    = document.getElementById("radocs-lens");
+    var content_el = document.getElementById("radocs-content");
+
+    var docpage = new rad.docpage(content_el, "pages/");
+    var tree = new rad.tree(tree_el, data, function (id, node) {
+      if (node && node.page) docpage.load(node.page);
+    });
+    var connectors = new rad.connectors(tree_el, tree);
+    var lens = new rad.lens(lens_el, tree, function () {
+      // Lens changes don't re-layout in V0 — only dim. Connectors do not
+      // need redraw unless layout changes.
+    });
+
+    var initial_hash = (location.hash || "").replace(/^#/, "");
+    var initial = initial_hash || (data.nodes[data.root] && data.nodes[data.root].page);
+    if (initial) docpage.load(initial);
+    if (initial_hash) {
+      // try to select the node whose page matches the hash
+      for (var id in data.nodes) {
+        if (data.nodes[id].page === initial_hash) { tree.select(id); break; }
+      }
+    } else {
+      tree.select(data.root);
+    }
+  })
+  .catch(function (err) {
+    document.getElementById("radocs-content").innerHTML =
+      '<div class="radocs-error"><h2>Failed to load tree.json</h2><pre>' +
+      (err && err.message ? err.message : err) + '</pre></div>';
+  });
+</script>
+</body>
+</html>

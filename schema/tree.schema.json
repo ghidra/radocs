@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "radocs tree",
+  "type": "object",
+  "required": ["root", "nodes"],
+  "properties": {
+    "title": { "type": "string" },
+    "lenses": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "label"],
+        "properties": {
+          "id":      { "type": "string" },
+          "label":   { "type": "string" },
+          "default": { "type": "boolean" }
+        }
+      }
+    },
+    "root": { "type": "string" },
+    "nodes": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["title"],
+        "properties": {
+          "title":    { "type": "string" },
+          "summary":  { "type": "string" },
+          "lens":     { "type": "array", "items": { "type": "string" } },
+          "page":     { "type": "string" },
+          "children": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+    "edges": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["from", "to"],
+        "properties": {
+          "from":  { "type": "string" },
+          "to":    { "type": "string" },
+          "label": { "type": "string" }
+        }
+      }
+    }
+  }
+}

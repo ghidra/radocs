@@ -1,0 +1,186 @@
+/* radocs primitives — IKEA-instruction-manual-style components.
+
+   These are CSS-driven by design. Compose them in page fragments. Add
+   new ones only when the same shape repeats across multiple pages.
+   V0 ships the minimum needed for the coords page. */
+
+/* --- step: a numbered panel container ---------------------------------- */
+
+.step {
+  position: relative;
+  border: 2px solid var(--radocs-panel-border);
+  background: var(--radocs-panel-bg);
+  padding: 24px 24px 24px 60px;
+  margin: 0 0 24px 0;
+}
+
+.step::before {
+  content: attr(data-step);
+  position: absolute;
+  left: -2px;
+  top: -2px;
+  width: 40px;
+  height: 40px;
+  background: var(--radocs-callout-bg);
+  color: var(--radocs-callout-fg);
+  font-family: var(--radocs-mono);
+  font-weight: 700;
+  font-size: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.step__title {
+  margin: 0 0 8px 0;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.step__body {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--radocs-fg);
+}
+
+.step__figure {
+  margin: 16px 0 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+  align-items: flex-start;
+}
+
+/* --- pixel-grid: NxM cells, square, with optional minor/major lines ---- */
+
+.pixel-grid {
+  --cell: 16px;
+  --cols: 8;
+  --rows: 8;
+  display: grid;
+  grid-template-columns: repeat(var(--cols), var(--cell));
+  grid-template-rows:    repeat(var(--rows), var(--cell));
+  background-image:
+    linear-gradient(to right,  var(--radocs-grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--radocs-grid-line) 1px, transparent 1px);
+  background-size: var(--cell) var(--cell);
+  background-position: -1px -1px;
+  border: 2px solid var(--radocs-grid-line-strong);
+  position: relative;
+}
+
+.pixel-grid__cell {
+  background: var(--radocs-accent);
+  grid-column: var(--c, 1) / span var(--cw, 1);
+  grid-row:    var(--r, 1) / span var(--rh, 1);
+  opacity: 0.85;
+}
+
+.pixel-grid__cell--soft { background: var(--radocs-accent-soft); }
+
+/* --- iso-grid: a square grid skewed 2:1, becomes a diamond lattice ---- */
+
+.iso-grid {
+  --cell: 32px;
+  --cols: 6;
+  --rows: 6;
+  width: calc(var(--cell) * var(--cols));
+  height: calc(var(--cell) * var(--rows));
+  position: relative;
+  /* Rotate 45deg, then squash vertically to get a 2:1 iso projection. */
+  transform: rotate(45deg) scaleY(0.5);
+  transform-origin: center;
+  background-image:
+    linear-gradient(to right,  var(--radocs-grid-line-strong) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--radocs-grid-line-strong) 1px, transparent 1px);
+  background-size: var(--cell) var(--cell);
+  outline: 2px solid var(--radocs-grid-line-strong);
+}
+
+.iso-grid-wrap {
+  /* Reserve enough space for the rotated/scaled child. The rotated
+     square's bounding box is roughly side*sqrt(2) wide and side*sqrt(2)/2
+     tall — round up. */
+  display: inline-block;
+  padding: 32px;
+}
+
+/* --- axis: labeled X/Y/Z arrows with a shared origin ------------------ */
+
+.axis {
+  position: relative;
+  width: 160px;
+  height: 160px;
+  font-family: var(--radocs-mono);
+  font-size: 12px;
+}
+
+.axis__arm {
+  position: absolute;
+  left: 20px;
+  top: 140px;
+  width: 110px;
+  height: 2px;
+  background: var(--radocs-fg);
+  transform-origin: 0 50%;
+}
+
+.axis__arm::after {
+  content: "";
+  position: absolute;
+  right: -1px;
+  top: -5px;
+  width: 0;
+  height: 0;
+  border-left: 10px solid var(--radocs-fg);
+  border-top: 6px solid transparent;
+  border-bottom: 6px solid transparent;
+}
+
+.axis__arm--x { transform: rotate(0deg); }
+.axis__arm--y { transform: rotate(-90deg); }
+.axis__arm--z { transform: rotate(-150deg); }
+/* Iso variants: in iso projection, x and y go down-right and down-left. */
+.axis--iso .axis__arm--x { transform: rotate(30deg); }
+.axis--iso .axis__arm--y { transform: rotate(150deg); }
+.axis--iso .axis__arm--z { transform: rotate(-90deg); }
+
+.axis__label {
+  position: absolute;
+  font-weight: 700;
+  background: var(--radocs-bg);
+  padding: 0 2px;
+}
+
+/* --- callout: numbered marker + label --------------------------------- */
+
+.callout {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  vertical-align: middle;
+}
+
+.callout__marker {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--radocs-callout-bg);
+  color: var(--radocs-callout-fg);
+  font-family: var(--radocs-mono);
+  font-weight: 700;
+  font-size: 12px;
+}
+
+.callout__label { color: var(--radocs-fg); }
+
+/* Inline numbered pin you can drop inside a pixel-grid cell. */
+.callout--pin {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  z-index: 2;
+}

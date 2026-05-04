@@ -1,0 +1,33 @@
+/* radocs theme — override these in your project's host page or a project
+   stylesheet loaded after this one. */
+
+:root {
+  --radocs-bg:           #f7f7f4;
+  --radocs-fg:           #1c1c1c;
+  --radocs-muted:        #6b6b6b;
+  --radocs-rule:         #1c1c1c;
+  --radocs-accent:       #d94a1f;
+  --radocs-accent-soft:  #f6d8cc;
+  --radocs-panel-bg:     #ffffff;
+  --radocs-panel-border: #1c1c1c;
+  --radocs-grid-line:    #c7c7bf;
+  --radocs-grid-line-strong: #1c1c1c;
+  --radocs-callout-bg:   #1c1c1c;
+  --radocs-callout-fg:   #ffffff;
+  --radocs-cross-edge:   #d94a1f;
+
+  --radocs-font:         system-ui, -apple-system, "Segoe UI", sans-serif;
+  --radocs-mono:         ui-monospace, "SF Mono", Menlo, monospace;
+
+  --radocs-node-radius:  0px;
+  --radocs-node-shadow:  2px 2px 0 var(--radocs-rule);
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--radocs-bg);
+  color: var(--radocs-fg);
+  font-family: var(--radocs-font);
+  -webkit-font-smoothing: antialiased;
+}
