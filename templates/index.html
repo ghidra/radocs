@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <!--
   radocs starter host page. Copy this to your project's docs/index.html
-  and adjust the <title>, the rad path, and (optionally) the lens default
-  behavior. Page fragments live in ./pages/, the tree spec in ./tree.json.
+  and adjust the <title> and the rad path. Page fragments live in
+  ./pages/, the tree spec in ./tree.json.
 -->
 <html lang="en">
 <head>
@@ -20,7 +20,7 @@
 </script>
 <script src="radocs/js/tree.js"></script>
 <script src="radocs/js/connectors.js"></script>
-<script src="radocs/js/lens.js"></script>
+<script src="radocs/js/pan_zoom.js"></script>
 <script src="radocs/js/docpage.js"></script>
 </head>
 <body>
@@ -28,8 +28,7 @@
   <header class="radocs-shell__header">
     <h1 id="radocs-title">Project Manual</h1>
   </header>
-  <div id="radocs-lens"></div>
-  <div class="radocs-tree-wrap">
+  <div id="radocs-tree-wrap" class="radocs-tree-wrap">
     <div id="radocs-tree"></div>
   </div>
   <div id="radocs-content" class="radocs-content"></div>
@@ -40,7 +39,7 @@ fetch("tree.json", { cache: "no-cache" })
   .then(function (data) {
     if (data.title) document.getElementById("radocs-title").textContent = data.title;
     var tree_el    = document.getElementById("radocs-tree");
-    var lens_el    = document.getElementById("radocs-lens");
+    var wrap_el    = document.getElementById("radocs-tree-wrap");
     var content_el = document.getElementById("radocs-content");
 
     var docpage = new rad.docpage(content_el, "pages/");
@@ -48,10 +47,8 @@ fetch("tree.json", { cache: "no-cache" })
       if (node && node.page) docpage.load(node.page);
     });
     var connectors = new rad.connectors(tree_el, tree);
-    var lens = new rad.lens(lens_el, tree, function () {
-      // Lens changes don't re-layout in V0 — only dim. Connectors do not
-      // need redraw unless layout changes.
-    });
+    var pan_zoom = new rad.pan_zoom(wrap_el, tree_el);
+    pan_zoom.fit_if_overflow();
 
     var initial_hash = (location.hash || "").replace(/^#/, "");
     var initial = initial_hash || (data.nodes[data.root] && data.nodes[data.root].page);

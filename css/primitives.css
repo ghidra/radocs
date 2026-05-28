@@ -2,7 +2,9 @@
 
    These are CSS-driven by design. Compose them in page fragments. Add
    new ones only when the same shape repeats across multiple pages.
-   V0 ships the minimum needed for the coords page. */
+   Page-specific figures with precise geometry (e.g. an iso grid) use
+   inline SVG in the page fragment; the .iso-figure rules here just
+   theme the strokes/fills. */
 
 /* --- step: a numbered panel container ---------------------------------- */
 
@@ -78,78 +80,38 @@
 
 .pixel-grid__cell--soft { background: var(--radocs-accent-soft); }
 
-/* --- iso-grid: a square grid skewed 2:1, becomes a diamond lattice ---- */
+/* --- iso-figure: SVG-based 2:1 isometric grid + axis figures ---------- */
 
-.iso-grid {
-  --cell: 32px;
-  --cols: 6;
-  --rows: 6;
-  width: calc(var(--cell) * var(--cols));
-  height: calc(var(--cell) * var(--rows));
-  position: relative;
-  /* Rotate 45deg, then squash vertically to get a 2:1 iso projection. */
-  transform: rotate(45deg) scaleY(0.5);
-  transform-origin: center;
-  background-image:
-    linear-gradient(to right,  var(--radocs-grid-line-strong) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--radocs-grid-line-strong) 1px, transparent 1px);
-  background-size: var(--cell) var(--cell);
-  outline: 2px solid var(--radocs-grid-line-strong);
-}
-
-.iso-grid-wrap {
-  /* Reserve enough space for the rotated/scaled child. The rotated
-     square's bounding box is roughly side*sqrt(2) wide and side*sqrt(2)/2
-     tall — round up. */
-  display: inline-block;
-  padding: 32px;
-}
-
-/* --- axis: labeled X/Y/Z arrows with a shared origin ------------------ */
-
-.axis {
-  position: relative;
-  width: 160px;
-  height: 160px;
+.iso-figure {
+  color: var(--radocs-fg);
   font-family: var(--radocs-mono);
-  font-size: 12px;
+  font-size: 11px;
+  overflow: visible;
 }
 
-.axis__arm {
-  position: absolute;
-  left: 20px;
-  top: 140px;
-  width: 110px;
-  height: 2px;
-  background: var(--radocs-fg);
-  transform-origin: 0 50%;
+.iso-figure__cells line {
+  stroke: var(--radocs-grid-line);
+  stroke-width: 1;
 }
 
-.axis__arm::after {
-  content: "";
-  position: absolute;
-  right: -1px;
-  top: -5px;
-  width: 0;
-  height: 0;
-  border-left: 10px solid var(--radocs-fg);
-  border-top: 6px solid transparent;
-  border-bottom: 6px solid transparent;
+.iso-figure__outline {
+  fill: none;
+  stroke: var(--radocs-grid-line-strong);
+  stroke-width: 2;
+  stroke-linejoin: miter;
 }
 
-.axis__arm--x { transform: rotate(0deg); }
-.axis__arm--y { transform: rotate(-90deg); }
-.axis__arm--z { transform: rotate(-150deg); }
-/* Iso variants: in iso projection, x and y go down-right and down-left. */
-.axis--iso .axis__arm--x { transform: rotate(30deg); }
-.axis--iso .axis__arm--y { transform: rotate(150deg); }
-.axis--iso .axis__arm--z { transform: rotate(-90deg); }
+.iso-figure__origin {
+  fill: var(--radocs-accent);
+}
 
-.axis__label {
-  position: absolute;
-  font-weight: 700;
-  background: var(--radocs-bg);
-  padding: 0 2px;
+.iso-figure__axes line {
+  stroke: var(--radocs-fg);
+  stroke-width: 2;
+}
+
+.iso-figure__label {
+  fill: var(--radocs-fg);
 }
 
 /* --- callout: numbered marker + label --------------------------------- */

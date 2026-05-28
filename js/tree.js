@@ -99,9 +99,6 @@ rad.tree.prototype.render = function () {
     var el = document.createElement("div");
     el.className = "radocs-node";
     el.dataset.id = id;
-    if (node.lens && node.lens.length) {
-      el.dataset.lens = node.lens.join(" ");
-    }
     if (!node.page) {
       el.classList.add("is-container");
     }
